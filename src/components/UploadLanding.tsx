@@ -57,25 +57,17 @@ export function UploadLanding({
   return (
     <main className="landing">
       <section className="landing-copy" aria-labelledby="landing-title">
-        <p className="eyebrow">
-          <span className="eyebrow-line" />
-          Offline instant photo studio
-        </p>
+        <div className="panel-heading">
+          <span>01 / SOURCE</span>
+          <span className="panel-status">LOCAL</span>
+        </div>
 
-        <h1 id="landing-title">
-          Little photos,
-          <br />
-          <em>kept forever.</em>
-        </h1>
-
-        <p className="hand-note" lang="bn">
-          একটি ছবি, একটি গল্প
-        </p>
+        <h1 id="landing-title">Frame a photo.</h1>
 
         <p className="landing-lead">
-          Turn any photo into a classic instant print. We keep its shape, pull
-          the date from its metadata, and leave room for a handwritten note in
-          English or <span lang="bn">বাংলা</span>.
+          Load an image. The tool reads its metadata date, builds a frame to its
+          exact aspect ratio, and writes a print-ready PNG. Nothing leaves this
+          device.
         </p>
 
         <div className="upload-card">
@@ -97,9 +89,9 @@ export function UploadLanding({
                 <span className="upload-icon loading-icon">
                   <LoaderCircle size={25} strokeWidth={1.8} />
                 </span>
-                <span className="dropzone-title">Framing your photo…</span>
+                <span className="dropzone-title">Reading file…</span>
                 <span className="dropzone-hint">
-                  Reading its date and getting the paper ready.
+                  Looking for EXIF / XMP date tags and decoding the image.
                 </span>
               </>
             ) : (
@@ -109,14 +101,14 @@ export function UploadLanding({
                 </span>
                 <span className="dropzone-title">
                   {isDragging
-                    ? 'Let it go — we’ll frame it'
-                    : 'Drop a photo here, or tap to choose'}
+                    ? 'Release to load'
+                    : 'Drop a photo here / click to browse'}
                 </span>
                 <span className="dropzone-hint">
-                  JPG, PNG, WebP · full resolution · never uploaded
+                  JPG · PNG · WebP · AVIF — EXIF date read automatically
                 </span>
                 <span className="dropzone-cta">
-                  Choose a photo
+                  Browse files
                   <ArrowUpRight size={15} strokeWidth={2} />
                 </span>
               </>
@@ -126,7 +118,7 @@ export function UploadLanding({
           <div className="upload-footer">
             <span className="privacy-note">
               <LockKeyhole size={13} strokeWidth={1.8} />
-              On your device only
+              Local processing
             </span>
             <button
               type="button"
@@ -135,34 +127,42 @@ export function UploadLanding({
               disabled={isLoading}
             >
               <Camera size={15} strokeWidth={1.9} />
-              Take a photo
+              Use camera
             </button>
           </div>
         </div>
 
-        <div className="feature-row" aria-label="App features">
+        <div className="feature-row" aria-label="Tool specifications">
           <span className="feature-pill">
             <CalendarDays size={14} />
-            Auto date from photo
+            <b>DATE</b>
+            <span>EXIF / XMP auto-read</span>
           </span>
           <span className="feature-pill">
             <span className="feature-bn" lang="bn">
               অ
             </span>
-            English + বাংলা hand lettering
+            <b>CAPTION</b>
+            <span>EN + বাংলা handwriting</span>
           </span>
           <span className="feature-pill">
             <WifiOff size={14} />
-            Works offline
+            <b>MODE</b>
+            <span>Offline / local</span>
           </span>
           <span className="feature-pill">
             <Download size={14} />
-            Print-ready PNG
+            <b>OUTPUT</b>
+            <span>Lossless PNG</span>
           </span>
         </div>
       </section>
 
       <section className="landing-visual" aria-hidden="true">
+        <div className="panel-heading">
+          <span>02 / OUTPUT PREVIEW</span>
+          <span className="panel-status">SAMPLE</span>
+        </div>
         <span className="visual-glow" />
         <div className="sample-stack">
           <div className="sample-back-card" />
@@ -254,7 +254,7 @@ export function UploadLanding({
           </span>
         </div>
 
-        <p className="visual-note">made to be kept, not posted</p>
+        <p className="visual-note">ASPECT RATIO PRESERVED · PNG EXPORT</p>
       </section>
     </main>
   );

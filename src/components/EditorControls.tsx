@@ -57,12 +57,12 @@ export function EditorControls({
     <section className="controls-panel" aria-labelledby="editor-title">
       <div className="controls-heading">
         <div>
-          <p className="eyebrow eyebrow-small">The finishing touches</p>
-          <h2 id="editor-title">Make it yours</h2>
+          <p className="eyebrow eyebrow-small">03 / PRINT SETTINGS</p>
+          <h2 id="editor-title">Adjust output</h2>
         </div>
         <span className="local-note">
           <LockKeyhole size={13} />
-          On-device
+          LOCAL
         </span>
       </div>
 
@@ -142,6 +142,7 @@ export function EditorControls({
       <div className="control-section">
         <div className="control-label">
           <span>Caption</span>
+          <span className="control-hint">from file name · editable</span>
           <span className="language-badge">
             EN <span>+</span>{' '}
             <span lang="bn" className="language-bn">
@@ -166,13 +167,14 @@ export function EditorControls({
           </span>
         </div>
         <p className="field-note" id="caption-help">
-          Written by hand in English or Bangla. Three lines max.
+          Starts with your file name — edit it freely. Hand-lettered in English
+          or Bangla, three lines max.
         </p>
       </div>
 
       <div className="control-section">
         <div className="control-label">
-          <span>Date stamp</span>
+          <span>DATE STAMP</span>
           <button
             type="button"
             role="switch"
@@ -183,6 +185,18 @@ export function EditorControls({
           >
             <span className="switch-knob" />
           </button>
+        </div>
+
+        <div className="metadata-readout">
+          <span className="metadata-key">PHOTO METADATA</span>
+          {hasMetadataDate ? (
+            <>
+              <span className="metadata-tag">{photo.date.tag}</span>
+              <code title={photo.date.raw}>{photo.date.raw}</code>
+            </>
+          ) : (
+            <span className="metadata-empty">NO DATE TAG FOUND</span>
+          )}
         </div>
 
         {showDate ? (

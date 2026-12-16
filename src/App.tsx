@@ -14,12 +14,16 @@ import { PolaroidPreview } from './components/PolaroidPreview';
 import { UploadLanding } from './components/UploadLanding';
 import type { FilterId } from './lib/filters';
 import {
+  captionFromFile,
   extractPhotoDate,
   formatToday,
   isSupportedImage,
   loadPhoto,
 } from './lib/photo';
-import { renderPolaroid } from './lib/polaroid';
+import {
+  EXPORT_MAX_PHOTO_EDGE,
+  renderPolaroid,
+} from './lib/polaroid';
 import type { CanvasInfo, LoadedPhoto } from './types';
 
 function App() {
@@ -157,7 +161,7 @@ function App() {
         height: loaded.image.naturalHeight,
         date: dateInfo,
       });
-      setCaption('');
+      setCaption(captionFromFile(file.name));
       setFilter('original');
       setDateText(dateInfo.formatted ?? '');
       setShowDate(Boolean(dateInfo.formatted));
@@ -223,13 +227,32 @@ function App() {
       }, 'image/png');
     });
 
+  const createExportCanvas = async () => {
+    if (!photo) throw new Error('No photo loaded.');
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 30));
+
+    const exportCanvas = document.createElement('canvas');
+    renderPolaroid(
+      exportCanvas,
+      photo.image,
+      {
+        filter,
+        caption,
+        timestamp: dateText,
+        showTimestamp: showDate,
+      },
+      { maxPhotoEdge: EXPORT_MAX_PHOTO_EDGE },
+    );
+    return exportCanvas;
+  };
+
   const download = async () => {
-    const canvas = canvasRef.current;
-    if (!canvas || !photo) return;
+    if (!photo) return;
     setIsExporting(true);
     setError(null);
     try {
-      const blob = await canvasToBlob(canvas);
+      const exportCanvas = await createExportCanvas();
+      const blob = await canvasToBlob(exportCanvas);
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -246,12 +269,12 @@ function App() {
   };
 
   const share = async () => {
-    const canvas = canvasRef.current;
-    if (!canvas || !photo) return;
+    if (!photo) return;
     setIsExporting(true);
     setError(null);
     try {
-      const blob = await canvasToBlob(canvas);
+      const exportCanvas = await createExportCanvas();
+      const blob = await canvasToBlob(exportCanvas);
       const file = new File([blob], getFileName(), { type: 'image/png' });
       if (!navigator.canShare?.({ files: [file] })) {
         throw new Error('Sharing files is not supported.');
@@ -305,7 +328,7 @@ function App() {
         <div className="topbar-actions">
           <span className="offline-pill">
             <span className="status-dot" />
-            Offline first
+            Offline / local
           </span>
           {photo && (
             <button type="button" className="start-over" onClick={reset}>

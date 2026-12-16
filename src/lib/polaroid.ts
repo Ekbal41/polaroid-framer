@@ -16,7 +16,9 @@ export interface PolaroidMetrics {
   bottomBorder: number;
 }
 
-const MAX_PHOTO_EDGE = 1920;
+export const PREVIEW_MAX_PHOTO_EDGE = 1920;
+export const EXPORT_MAX_PHOTO_EDGE = 4096;
+
 const MAX_CAPTION_LINES = 3;
 const FRAME_COLOR = '#faf5ea';
 const INK = '#2d2822';
@@ -226,10 +228,15 @@ function fitTimestamp(
   return { text: display, size, tracking };
 }
 
+export interface RenderPolaroidOptions {
+  maxPhotoEdge?: number;
+}
+
 export function renderPolaroid(
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,
   settings: PolaroidSettings,
+  options: RenderPolaroidOptions = {},
 ): PolaroidMetrics {
   const ctx = canvas.getContext('2d');
   if (!ctx) {
@@ -238,10 +245,8 @@ export function renderPolaroid(
 
   const sourceWidth = image.naturalWidth || image.width;
   const sourceHeight = image.naturalHeight || image.height;
-  const scale = Math.min(
-    1,
-    MAX_PHOTO_EDGE / Math.max(sourceWidth, sourceHeight),
-  );
+  const maxPhotoEdge = options.maxPhotoEdge ?? PREVIEW_MAX_PHOTO_EDGE;
+  const scale = Math.min(1, maxPhotoEdge / Math.max(sourceWidth, sourceHeight));
   const photoWidth = Math.max(1, Math.round(sourceWidth * scale));
   const photoHeight = Math.max(1, Math.round(sourceHeight * scale));
   const unit = Math.sqrt(photoWidth * photoHeight);

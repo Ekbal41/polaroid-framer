@@ -34,10 +34,10 @@ export function PolaroidPreview({
   return (
     <section className="preview-column" aria-label="Polaroid preview">
       <div className="preview-topline">
-        <span className="preview-label">Your print</span>
+        <span className="preview-label">OUTPUT / 01</span>
         <span className="live-badge">
           <span className="live-dot" />
-          Live preview
+          LIVE
         </span>
       </div>
 
@@ -62,13 +62,11 @@ export function PolaroidPreview({
       <div className="preview-meta">
         <span className="meta-status">
           <ScanLine size={14} strokeWidth={1.8} />
-          Auto frame · shape kept
+          Auto frame · hi-res PNG
         </span>
         <span className="meta-dimensions">
           {ratioLabel}
-          {canvasInfo
-            ? ` · ${canvasInfo.width} × ${canvasInfo.height} px`
-            : ''}
+          {canvasInfo ? ` · preview ${canvasInfo.width} × ${canvasInfo.height}` : ''}
         </span>
       </div>
     </section>

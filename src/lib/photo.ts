@@ -4,6 +4,7 @@ export interface PhotoDateInfo {
   formatted: string | null;
   source: 'exif' | 'none';
   tag?: string;
+  raw?: string;
 }
 
 const MONTHS = [
@@ -85,7 +86,7 @@ export function formatExifDate(raw: unknown): string | null {
 
   const value = raw.replace(/\0/g, '').trim();
   const match = value.match(
-    /^(\d{4})[:\-/](\d{1,2})[:\-/](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::\d{2})?)?/,
+    /^(\d{4})[:\-/]?(\d{1,2})[:\-/]?(\d{1,2})(?:[ T](\d{1,2}):?(\d{2})(?::?\d{2})?)?/,
   );
   if (!match) return null;
 
@@ -114,16 +115,39 @@ export function formatToday(): string {
 export async function extractPhotoDate(file: File): Promise<PhotoDateInfo> {
   try {
     const data = (await exifr.parse(file, {
-      pick: ['DateTimeOriginal', 'CreateDate', 'ModifyDate'],
+      pick: [
+        'DateTimeOriginal',
+        'DateTimeDigitized',
+        'CreateDate',
+        'ModifyDate',
+        'DateTime',
+        'DateCreated',
+      ],
       reviveValues: false,
       translateValues: false,
     })) as Record<string, unknown> | undefined;
 
     if (data) {
-      for (const tag of ['DateTimeOriginal', 'CreateDate', 'ModifyDate']) {
-        const formatted = formatExifDate(data[tag]);
+      for (const tag of [
+        'DateTimeOriginal',
+        'DateTimeDigitized',
+        'CreateDate',
+        'ModifyDate',
+        'DateTime',
+        'DateCreated',
+      ]) {
+        const value = data[tag];
+        const formatted = formatExifDate(value);
         if (formatted) {
-          return { formatted, source: 'exif', tag };
+          return {
+            formatted,
+            source: 'exif',
+            tag,
+            raw:
+              value instanceof Date
+                ? value.toISOString()
+                : String(value ?? '').replace(/\0/g, '').trim(),
+          };
         }
       }
     }
@@ -162,6 +186,16 @@ export function formatFileSize(bytes: number): string {
     return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   }
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export function captionFromFile(name: string): string {
+  return name
+    .replace(/\.[^.]+$/, '')
+    .replace(/[_]+/g, ' ')
+    .replace(/[-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 90);
 }
 
 export function isSupportedImage(file: File): boolean {
