@@ -6,6 +6,7 @@ export interface LoadedPhoto {
   image: HTMLImageElement;
   width: number;
   height: number;
+  size: number;
   date: PhotoDateInfo;
 }
 

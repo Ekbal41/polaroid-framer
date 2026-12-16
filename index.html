@@ -11,6 +11,19 @@
       content="Turn your photos into instant keepsakes. Automatic photo dates, vintage filters, and handwritten English or Bangla captions. Completely offline."
     />
     <meta name="theme-color" content="#f4efe5" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('chhobi-theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.classList.toggle('dark', t === 'dark');
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', t === 'dark' ? '#15120f' : '#f4efe5');
+        } catch (e) {}
+      })();
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Chhobi" />

@@ -8,13 +8,24 @@ import {
   LoaderCircle,
   LockKeyhole,
   WifiOff,
+  X,
 } from './Icons';
+import type { SavedWork } from '../lib/storage';
 
 interface UploadLandingProps {
   onFile: (file: File) => void;
   onPick: () => void;
   onCamera: () => void;
   isLoading: boolean;
+  works: SavedWork[];
+  onOpenWork: (work: SavedWork) => void;
+  onDeleteWork: (id: string) => void;
+}
+
+function savedAtLabel(savedAt: number): string {
+  return new Date(savedAt)
+    .toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
+    .toUpperCase();
 }
 
 export function UploadLanding({
@@ -22,6 +33,9 @@ export function UploadLanding({
   onPick,
   onCamera,
   isLoading,
+  works,
+  onOpenWork,
+  onDeleteWork,
 }: UploadLandingProps) {
   const [isDragging, setIsDragging] = useState(false);
   const dragDepth = useRef(0);
@@ -156,6 +170,48 @@ export function UploadLanding({
             <span>Lossless PNG</span>
           </span>
         </div>
+
+        {works.length > 0 && (
+          <section className="recent-works" aria-label="Recent prints">
+            <div className="recent-heading">
+              <span>Recent prints</span>
+              <span className="recent-heading-count">{works.length}</span>
+            </div>
+            <div className="recent-strip">
+              {works.map((work) => (
+                <div className="recent-card" key={work.id}>
+                  <button
+                    type="button"
+                    className="recent-open"
+                    onClick={() => onOpenWork(work)}
+                    disabled={isLoading}
+                    title={`Open ${work.caption.trim() || work.fileName}`}
+                  >
+                    <img className="recent-thumb" src={work.image} alt="" />
+                    <span className="recent-text">
+                      {work.caption.trim() || work.fileName}
+                    </span>
+                    <span className="recent-date">
+                      {savedAtLabel(work.savedAt)}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="recent-delete"
+                    onClick={() => onDeleteWork(work.id)}
+                    disabled={isLoading}
+                    aria-label={`Delete saved print ${
+                      work.caption.trim() || work.fileName
+                    }`}
+                    title="Delete saved print"
+                  >
+                    <X size={11} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </section>
 
       <section className="landing-visual" aria-hidden="true">

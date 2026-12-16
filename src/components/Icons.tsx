@@ -127,6 +127,19 @@ export const Sparkles = (props: IconProps) => (
   </Base>
 );
 
+export const Moon = (props: IconProps) => (
+  <Base {...props}>
+    <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 1 0 10.5 10.5Z" />
+  </Base>
+);
+
+export const Sun = (props: IconProps) => (
+  <Base {...props}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6" />
+  </Base>
+);
+
 export const WifiOff = (props: IconProps) => (
   <Base {...props}>
     <path d="m2 2 20 20" />

@@ -8,13 +8,20 @@ import {
   X,
 } from './Icons';
 import { FILTERS, type FilterId } from '../lib/filters';
+import { FRAMES, type FrameId } from '../lib/frames';
 import { formatFileSize } from '../lib/photo';
 import type { LoadedPhoto } from '../types';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Switch } from './ui/switch';
+import { Textarea } from './ui/textarea';
 
 interface EditorControlsProps {
   photo: LoadedPhoto;
   filter: FilterId;
   onFilterChange: (filter: FilterId) => void;
+  frame: FrameId;
+  onFrameChange: (frame: FrameId) => void;
   caption: string;
   onCaptionChange: (value: string) => void;
   showDate: boolean;
@@ -35,6 +42,8 @@ export function EditorControls({
   photo,
   filter,
   onFilterChange,
+  frame,
+  onFrameChange,
   caption,
   onCaptionChange,
   showDate,
@@ -73,20 +82,24 @@ export function EditorControls({
             {photo.file.name}
           </span>
           <span className="photo-sub">
-            {photo.width} × {photo.height} · {formatFileSize(photo.file.size)}
+            {photo.width} × {photo.height} · {formatFileSize(photo.size)}
           </span>
         </div>
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           className="small-button"
           onClick={onPick}
           disabled={isExporting}
         >
           <RefreshCw size={14} />
           Replace
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="outline"
+          size="icon"
           className="icon-button"
           onClick={onReset}
           aria-label="Start over with a new photo"
@@ -94,7 +107,7 @@ export function EditorControls({
           disabled={isExporting}
         >
           <X size={17} />
-        </button>
+        </Button>
       </div>
 
       <div className="control-section">
@@ -141,6 +154,36 @@ export function EditorControls({
 
       <div className="control-section">
         <div className="control-label">
+          <span>Frame</span>
+          <span className="control-hint">
+            {FRAMES.find((option) => option.id === frame)?.hint}
+          </span>
+        </div>
+        <div className="frame-rail" role="group" aria-label="Frame style">
+          {FRAMES.map((option) => (
+            <button
+              type="button"
+              key={option.id}
+              data-frame={option.id}
+              className={`frame-option${
+                frame === option.id ? ' is-active' : ''
+              }`}
+              onClick={() => onFrameChange(option.id)}
+              aria-pressed={frame === option.id}
+              aria-label={`${option.label} frame`}
+            >
+              <span className="frame-swatch">
+                <span className="frame-swatch-photo" />
+                <span className="frame-swatch-line" />
+              </span>
+              <span className="frame-name">{option.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="control-section">
+        <div className="control-label">
           <span>Caption</span>
           <span className="control-hint">from file name · editable</span>
           <span className="language-badge">
@@ -151,7 +194,7 @@ export function EditorControls({
           </span>
         </div>
         <div className="caption-field">
-          <textarea
+          <Textarea
             id="caption"
             className="caption-input"
             value={caption}
@@ -175,16 +218,11 @@ export function EditorControls({
       <div className="control-section">
         <div className="control-label">
           <span>DATE STAMP</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={showDate}
-            className={`switch${showDate ? ' is-on' : ''}`}
-            onClick={() => onShowDateChange(!showDate)}
+          <Switch
+            checked={showDate}
+            onCheckedChange={onShowDateChange}
             aria-label="Show date stamp"
-          >
-            <span className="switch-knob" />
-          </button>
+          />
         </div>
 
         <div className="metadata-readout">
@@ -203,9 +241,10 @@ export function EditorControls({
           <>
             <label className="date-input-wrap" htmlFor="date-stamp">
               <CalendarDays size={17} strokeWidth={1.8} />
-              <input
+              <Input
                 id="date-stamp"
                 type="text"
+                className="date-text-input"
                 value={dateText}
                 onChange={(event) => onDateTextChange(event.target.value)}
                 placeholder="e.g. Summer 1999 or 12 Jun 2026"
@@ -214,14 +253,16 @@ export function EditorControls({
                 autoComplete="off"
               />
               {dateText && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   className="clear-date"
                   onClick={() => onDateTextChange('')}
                   aria-label="Clear date"
                 >
                   <X size={14} />
-                </button>
+                </Button>
               )}
             </label>
             <div className="field-note date-note">
@@ -258,7 +299,7 @@ export function EditorControls({
       </div>
 
       <div className="desktop-actions">
-        <button
+        <Button
           type="button"
           className="primary-button download-button"
           onClick={onDownload}
@@ -267,10 +308,12 @@ export function EditorControls({
           <Download size={18} />
           <span>{isExporting ? 'Preparing…' : 'Download PNG'}</span>
           <span className="button-detail">Print-ready</span>
-        </button>
+        </Button>
         {canShare && (
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             className="share-button"
             onClick={onShare}
             disabled={isExporting}
@@ -278,12 +321,12 @@ export function EditorControls({
             title="Share"
           >
             <Share2 size={18} />
-          </button>
+          </Button>
         )}
       </div>
 
       <p className="controls-footnote">
-        Your photo is processed on this device. Nothing is uploaded.
+        Auto-saved in this browser. Nothing is uploaded.
       </p>
     </section>
   );

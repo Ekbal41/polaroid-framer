@@ -1,7 +1,9 @@
 import { getFilter, type FilterId } from './filters';
+import type { FrameId } from './frames';
 
 export interface PolaroidSettings {
   filter: FilterId;
+  frame: FrameId;
   caption: string;
   timestamp: string;
   showTimestamp: boolean;
@@ -17,13 +19,80 @@ export interface PolaroidMetrics {
 }
 
 export const PREVIEW_MAX_PHOTO_EDGE = 1920;
-export const EXPORT_MAX_PHOTO_EDGE = 4096;
+export const EXPORT_MAX_PHOTO_EDGE = 6000;
 
 const MAX_CAPTION_LINES = 3;
-const FRAME_COLOR = '#faf5ea';
-const INK = '#2d2822';
 const HAND_FONTS = '"Caveat", "Galada", cursive';
 const SANS_FONTS = '"DM Sans", "Galada", system-ui, sans-serif';
+
+interface FrameSpec {
+  border: number;
+  bottom: number;
+  uniform: boolean;
+  paperTop: string;
+  paper: string;
+  paperBottom: string;
+  ink: string;
+  mutedInk: string;
+  photoStroke: string;
+  photoShadow: string;
+  grain: number;
+}
+
+const FRAME_SPECS: Record<FrameId, FrameSpec> = {
+  classic: {
+    border: 0.052,
+    bottom: 0.19,
+    uniform: false,
+    paperTop: '#fcf8f0',
+    paper: '#faf5ea',
+    paperBottom: '#f6efe2',
+    ink: '#2d2822',
+    mutedInk: 'rgba(45, 40, 34, 0.66)',
+    photoStroke: 'rgba(43, 31, 17, 0.14)',
+    photoShadow: 'rgba(48, 34, 18, 0.2)',
+    grain: 0.022,
+  },
+  even: {
+    border: 0.075,
+    bottom: 0.075,
+    uniform: true,
+    paperTop: '#fdfbf5',
+    paper: '#f9f4ea',
+    paperBottom: '#f3ebdd',
+    ink: '#2d2822',
+    mutedInk: 'rgba(45, 40, 34, 0.64)',
+    photoStroke: 'rgba(43, 31, 17, 0.14)',
+    photoShadow: 'rgba(48, 34, 18, 0.22)',
+    grain: 0.02,
+  },
+  mini: {
+    border: 0.028,
+    bottom: 0.075,
+    uniform: false,
+    paperTop: '#fdfbf6',
+    paper: '#fbf8f1',
+    paperBottom: '#f5efe4',
+    ink: '#2d2822',
+    mutedInk: 'rgba(45, 40, 34, 0.64)',
+    photoStroke: 'rgba(43, 31, 17, 0.16)',
+    photoShadow: 'rgba(48, 34, 18, 0.24)',
+    grain: 0.018,
+  },
+  film: {
+    border: 0.045,
+    bottom: 0.17,
+    uniform: false,
+    paperTop: '#26221c',
+    paper: '#1c1915',
+    paperBottom: '#131210',
+    ink: '#f4ede1',
+    mutedInk: 'rgba(244, 237, 225, 0.62)',
+    photoStroke: 'rgba(255, 255, 255, 0.16)',
+    photoShadow: 'rgba(0, 0, 0, 0.55)',
+    grain: 0.03,
+  },
+};
 
 let grainTile: HTMLCanvasElement | null = null;
 
@@ -250,8 +319,9 @@ export function renderPolaroid(
   const photoWidth = Math.max(1, Math.round(sourceWidth * scale));
   const photoHeight = Math.max(1, Math.round(sourceHeight * scale));
   const unit = Math.sqrt(photoWidth * photoHeight);
-  const border = Math.max(16, Math.round(unit * 0.052));
-  const minBottom = Math.round(unit * 0.19);
+  const spec = FRAME_SPECS[settings.frame];
+  const baseBorder = Math.max(10, Math.round(unit * spec.border));
+  const minBottom = Math.max(baseBorder, Math.round(unit * spec.bottom));
   const captionBase = Math.max(24, Math.round(unit * 0.056));
   const timestampBase = Math.max(11, Math.round(unit * 0.0205));
   const maxTextWidth = Math.round(photoWidth * 0.86);
@@ -276,11 +346,18 @@ export function renderPolaroid(
   const dateBlock = timestamp.text ? timestamp.size * 1.25 : 0;
   const gap = captionBlock && dateBlock ? Math.round(unit * 0.016) : 0;
   const contentHeight = captionBlock + gap + dateBlock;
-  const verticalPadding = Math.max(28, Math.round(border * 1.55));
-  const bottomBorder = Math.max(
+  const verticalPadding = Math.max(20, Math.round(baseBorder * 1.55));
+  let border = baseBorder;
+  let bottomBorder = Math.max(
     minBottom,
     Math.ceil(contentHeight + verticalPadding),
   );
+
+  if (spec.uniform) {
+    border = Math.max(baseBorder, Math.ceil(contentHeight + verticalPadding));
+    bottomBorder = border;
+  }
+
   const frameWidth = photoWidth + border * 2;
   const frameHeight = border + photoHeight + bottomBorder;
 
@@ -291,16 +368,16 @@ export function renderPolaroid(
   ctx.imageSmoothingQuality = 'high';
 
   const paper = ctx.createLinearGradient(0, 0, frameWidth, frameHeight);
-  paper.addColorStop(0, '#fcf8f0');
-  paper.addColorStop(0.55, FRAME_COLOR);
-  paper.addColorStop(1, '#f6efe2');
+  paper.addColorStop(0, spec.paperTop);
+  paper.addColorStop(0.55, spec.paper);
+  paper.addColorStop(1, spec.paperBottom);
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, frameWidth, frameHeight);
 
   const grainPattern = ctx.createPattern(getGrainTile(), 'repeat');
   if (grainPattern) {
     ctx.save();
-    ctx.globalAlpha = 0.022;
+    ctx.globalAlpha = spec.grain;
     ctx.globalCompositeOperation = 'soft-light';
     ctx.fillStyle = grainPattern;
     ctx.fillRect(0, 0, frameWidth, frameHeight);
@@ -310,7 +387,7 @@ export function renderPolaroid(
   const preset = getFilter(settings.filter);
 
   ctx.save();
-  ctx.shadowColor = 'rgba(48, 34, 18, 0.2)';
+  ctx.shadowColor = spec.photoShadow;
   ctx.shadowBlur = Math.max(2, unit * 0.018);
   ctx.shadowOffsetY = Math.max(1, unit * 0.005);
   ctx.filter = preset.canvasFilter;
@@ -361,7 +438,7 @@ export function renderPolaroid(
 
   ctx.restore();
 
-  ctx.strokeStyle = 'rgba(43, 31, 17, 0.14)';
+  ctx.strokeStyle = spec.photoStroke;
   ctx.lineWidth = Math.max(1, unit * 0.0014);
   ctx.strokeRect(
     border + ctx.lineWidth / 2,
@@ -378,7 +455,7 @@ export function renderPolaroid(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.direction = 'ltr';
-    ctx.fillStyle = INK;
+    ctx.fillStyle = spec.ink;
 
     if (caption.lines.length) {
       ctx.font = `500 ${caption.size}px ${HAND_FONTS}`;
@@ -392,7 +469,7 @@ export function renderPolaroid(
     }
 
     if (timestamp.text) {
-      ctx.fillStyle = 'rgba(45, 40, 34, 0.66)';
+      ctx.fillStyle = spec.mutedInk;
       ctx.font = `600 ${timestamp.size}px ${SANS_FONTS}`;
       const timestampCenterY =
         textTop + captionBlock + gap + timestamp.size * 0.62;
